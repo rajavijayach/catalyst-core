@@ -1,79 +1,109 @@
 # Catalyst Skill
 
-An agent skill for building server-side rendered (SSR) and Universal applications with the [Catalyst framework](https://github.com/tata1mg/catalyst-core).
+A practical skill for building and updating Catalyst projects with repeatable workflows.
 
-Skills follow the [skills.sh](https://skills.sh) format.
-
-## Available Skills
-
-### catalyst
-
-Expert guidance for building SSR and Universal applications with Catalyst — covering routing, data fetching, layouts, styling, native APIs, and advanced server customization.
-
-**Use when:**
-- Creating new routes or page components
-- Implementing `serverFetcher` or `clientFetcher` for data loading
-- Setting up layouts, the App Shell, or nested routes
-- Integrating native features (camera, file picker, haptics) in Universal apps
-- Customizing the server, webpack, or SSR lifecycle hooks
-- Configuring environment variables or path aliases
-
-**Reference guides included:**
-- **Core Concepts** — project structure, CLI commands, routing basics, styling
-- **Data Fetching** — `serverFetcher`, `clientFetcher`, `useCurrentRouteData` hook
-- **Navigation** — `useNavigate`, `Link`, redirects in fetchers, route definitions
-- **Configuration** — environment variables, App Shell, path aliases
-- **Lifecycle & Shell** — SSR hooks (`preServerInit`, `onRenderError`), custom Document
-- **Universal Apps** — native app setup, `config.json`, build optimizations
-- **Native APIs** — `useCamera`, `useFilePicker`, `useHapticFeedback`
-- **Advanced Features** — custom server middleware, webpack plugin integration
-
-## Installation
+## Install
 
 ```bash
 npx skills add rajavijayach/catalyst-core
 ```
 
-## Usage
+## What This Skill Does
 
-Once installed, the agent will automatically apply this skill when working on Catalyst projects.
+- Creates new pages and registers routes in `src/js/routes/index.js`
+- Adds `serverFetcher` and/or `clientFetcher` to existing page components
+- Initializes or updates `config/config.json` for universal app `WEBVIEW_CONFIG`
 
-**Example prompts:**
-```
-Create a new product detail page with server-side data fetching
-```
-```
-Add a nested route under /dashboard with a shared layout
-```
-```
-How do I redirect from a serverFetcher?
-```
-```
-Set up camera access in my Universal app
-```
-```
-Add custom Express middleware to the Catalyst server
-```
+## How It Works
 
-## Skill Structure
+The skill ships with three scripts:
 
-```
-catalyst-core/
-├── SKILL.md                          # Core workflows and reference index
-├── catalyst.skill                    # Packaged distributable
-├── assets/
-│   └── page-template.js             # Boilerplate for new Catalyst pages
-└── references/
-    ├── core-concepts.md
-    ├── data-fetching.md
-    ├── navigation.md
-    ├── configuration.md
-    ├── lifecycle-and-shell.md
-    ├── universal-apps.md
-    ├── native-apis.md
-    └── advanced-features.md
+- `scripts/scaffold-route.js`
+- `scripts/wire-fetchers.js`
+- `scripts/bootstrap-universal-config.js`
+
+When the skill is invoked by an agent, the agent selects one of these workflows based on the request and runs it with project-specific arguments.
+
+## What To Expect
+
+- Deterministic file edits in a Catalyst project
+- Clear CLI output showing created or updated files
+- Safe preview mode via `--dry-run` before writing changes
+
+Typical output looks like:
+
+```txt
+Created: /path/to/project/src/js/pages/OrderDetailsPage.js
+Updated: /path/to/project/src/js/routes/index.js
+Route added: /orders/:orderId -> OrderDetailsPage
 ```
 
-## License
+## Requirements
 
-MIT
+- Node.js available in your environment
+- A Catalyst app with expected structure (for example `src/js/pages`, `src/js/routes/index.js`)
+
+## Examples
+
+### 1. Create a New Page + Route
+
+```bash
+node scripts/scaffold-route.js \
+  --project /absolute/path/to/catalyst-app \
+  --route /orders/:orderId \
+  --name OrderDetailsPage \
+  --title "Order Details" \
+  --fetchers both \
+  --css
+```
+
+What changes:
+
+- Creates `src/js/pages/OrderDetailsPage.js`
+- Creates `src/js/pages/OrderDetailsPage.module.css` (when `--css` is used)
+- Adds route entry to `src/js/routes/index.js`
+
+### 2. Add Fetchers to an Existing Page
+
+```bash
+node scripts/wire-fetchers.js \
+  --project /absolute/path/to/catalyst-app \
+  --file src/js/pages/Home.js \
+  --mode both
+```
+
+What changes:
+
+- Inserts a reusable loader function
+- Wires `Home.serverFetcher` and `Home.clientFetcher`
+
+### 3. Bootstrap Universal App Config
+
+```bash
+node scripts/bootstrap-universal-config.js \
+  --project /absolute/path/to/catalyst-app \
+  --platform android \
+  --build-type debug \
+  --cache-pattern "*.css,*.js" \
+  --allowed-url "https://api.example.com/*"
+```
+
+What changes:
+
+- Creates or updates `config/config.json`
+- Adds/updates `WEBVIEW_CONFIG.android`
+- Adds/updates `WEBVIEW_CONFIG.accessControl.allowedUrls`
+
+## Dry Run First
+
+Use `--dry-run` with all scripts to preview edits:
+
+```bash
+node scripts/scaffold-route.js --project /path/to/app --route /demo --dry-run
+```
+
+## Catalyst Reference Context
+
+Framework behavior and concepts are documented in Catalyst context:
+
+- https://github.com/tata1mg/catalyst-core/blob/main/context.md

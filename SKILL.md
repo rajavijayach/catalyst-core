@@ -1,52 +1,98 @@
 ---
 name: catalyst
-description: Expert in building SSR and Universal applications with the Catalyst framework. Use when building routes, components, implementing data fetching, or integrating native APIs in Catalyst projects.
+description: Execute Catalyst framework workflows by running automation scripts to scaffold routes/pages, wire serverFetcher and clientFetcher, and bootstrap universal app config in real projects.
 ---
 
-# Catalyst Skill
+# Catalyst Executable Workflows
 
-This skill provides expert guidance and reusable templates for building server-side rendered (SSR) and native Universal applications using the Catalyst framework.
+Use this skill when a request is about implementing Catalyst features and you can automate file changes.
 
-## Core Workflows
+## Rule
 
-### 1. Creating a New Route
-When adding a new page:
-1. Create the page component in `src/js/pages/`. Use `assets/page-template.js`.
-2. Define the route in `src/js/routes/index.js`.
-3. If data is needed, implement `serverFetcher` and `clientFetcher` on the component.
+Prefer running bundled scripts over hand-editing boilerplate.
 
-### 2. Implementing Data Fetching
-Catalyst uses `serverFetcher` (SSR) and `clientFetcher` (SPA navigation) attached to components.
-- Access data via the `useCurrentRouteData` hook.
-- Fetchers receive `{ route, location, params, searchParams, navigate }` and `{ store }`.
+Skill scripts:
+- `scripts/scaffold-route.js`
+- `scripts/wire-fetchers.js`
+- `scripts/bootstrap-universal-config.js`
 
-### 3. Layouts and Shell
-- **App Shell**: Found in `src/js/containers/App`, wraps all pages.
-- **Outlet**: Used for rendering child routes in layouts.
+If script input is missing, ask only for the minimum required field.
 
-### 4. Styling
-- **Global**: Import in `client/styles.js`.
-- **CSS Modules**: Enabled by default for all files outside `src/static/css/base`.
-- **Sass**: Supported out-of-the-box.
+## Workflow Selection
 
-### 5. Advanced Customization
-- **Server Middleware**: Add in `server/server.js` via `addMiddlewares(app)`.
-- **SSR Lifecycle**: Hook into `preServerInit`, `onRenderError`, etc., in `server/index.js`.
-- **Webpack**: Add plugins via `webpackConfig.js`.
+1. New page + route needed:
+- Run `scripts/scaffold-route.js`
 
-### 6. Universal Apps
-- **Native Hooks**: Use `useCamera`, `useFilePicker`, `useHapticFeedback` for native features.
-- **Config**: Manage app name, whitelisting, and build optimizations in `config.json`.
+2. Existing page needs `serverFetcher` and/or `clientFetcher`:
+- Run `scripts/wire-fetchers.js`
 
-## Reference Materials
-- [Core Concepts](references/core-concepts.md): Routing, Styling, CLI.
-- [Data Fetching](references/data-fetching.md): Guides on `serverFetcher`, `clientFetcher`, and hooks.
-- [Navigation](references/navigation.md): Detailed routing and navigation patterns.
-- [Configuration](references/configuration.md): Environment variables, App Shell, and Aliases.
-- [Lifecycle](references/lifecycle-and-shell.md): SSR hooks and custom Documents.
-- [Universal Apps](references/universal-apps.md): Native app setup and optimization.
-- [Native APIs](references/native-apis.md): Hooks for Camera, Files, and Haptics.
-- [Advanced Features](references/advanced-features.md): Middleware and Webpack details.
+3. Universal app config/bootstrap needed (`WEBVIEW_CONFIG`, whitelisting, build mode):
+- Run `scripts/bootstrap-universal-config.js`
 
-## Templates
-- `assets/page-template.js`: Boilerplate for a new Catalyst page.
+## Commands
+
+Run from this skill directory, targeting the user's project with `--project`.
+
+### Scaffold Route + Page
+
+```bash
+node scripts/scaffold-route.js \
+  --project /absolute/path/to/catalyst-app \
+  --route /orders/:orderId \
+  --name OrderDetailsPage \
+  --fetchers both \
+  --css
+```
+
+Useful flags:
+- `--title "Order Details"`
+- `--page-file orders/OrderDetailsPage.js`
+- `--routes-file src/js/routes/index.js`
+- `--end false`
+- `--dry-run`
+
+### Wire Fetchers into Existing Page
+
+```bash
+node scripts/wire-fetchers.js \
+  --project /absolute/path/to/catalyst-app \
+  --file src/js/pages/Home.js \
+  --mode both
+```
+
+Useful flags:
+- `--function-name loadHomeData`
+- `--force` (replace existing fetcher assignments)
+- `--dry-run`
+
+### Bootstrap Universal Config
+
+```bash
+node scripts/bootstrap-universal-config.js \
+  --project /absolute/path/to/catalyst-app \
+  --platform android \
+  --build-type debug \
+  --cache-pattern "*.css,*.js" \
+  --allowed-url https://api.example.com/*
+```
+
+Useful flags:
+- `--app-name "My App"`
+- `--use-https true`
+- `--access-control true`
+- `--build-optimisation true`
+- `--dry-run`
+
+## Expected Output Behavior
+
+After each command, report:
+- Files created/updated
+- Route/component mapping (for scaffolding)
+- Any follow-up checks to run (`npm run start`, `npm run build`)
+
+## Source of Truth
+
+Catalyst conceptual/reference docs already live in framework context:
+- https://github.com/tata1mg/catalyst-core/blob/main/context.md
+
+Do not duplicate long framework docs here. Use this skill for execution.

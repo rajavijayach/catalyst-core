@@ -1,0 +1,7 @@
+interface:
+  display_name: "Catalyst Workflows"
+  short_description: "Automate Catalyst routes, fetchers, and app config."
+  default_prompt: "Use $catalyst to scaffold a new Catalyst route, wire fetchers, or bootstrap WEBVIEW_CONFIG in my project."
+
+policy:
+  allow_implicit_invocation: true
