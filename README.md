@@ -43,6 +43,14 @@ Route added: /orders/:orderId -> OrderDetailsPage
 - Node.js available in your environment
 - A Catalyst app with expected structure (for example `src/js/pages`, `src/js/routes/index.js`)
 
+## Security Notes
+
+- Treat third-party API responses as untrusted data.
+- Validate/sanitize fetched payloads before binding to UI state.
+- Do not trigger redirects, route changes, or lifecycle actions directly from raw external response fields.
+- Keep `WEBVIEW_CONFIG.accessControl.allowedUrls` narrow; avoid broad wildcards.
+- Never execute remote response text as code.
+
 ## Examples
 
 ### 1. Create a New Page + Route

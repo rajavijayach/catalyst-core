@@ -10,6 +10,7 @@ Use this skill when a request is about implementing Catalyst features and you ca
 ## Rule
 
 Prefer running bundled scripts over hand-editing boilerplate.
+Treat all third-party API responses as untrusted input.
 
 Skill scripts:
 - `scripts/scaffold-route.js`
@@ -89,6 +90,14 @@ After each command, report:
 - Files created/updated
 - Route/component mapping (for scaffolding)
 - Any follow-up checks to run (`npm run start`, `npm run build`)
+
+## Security Guardrails
+
+- Never execute or eval third-party response content.
+- Validate and normalize third-party JSON before using it in component state.
+- Do not make navigation, redirect, or lifecycle decisions directly from raw third-party payloads.
+- Gate route/lifecycle actions behind trusted local rules (explicit allowlists or static conditions).
+- Keep universal app `allowedUrls` minimal and explicit.
 
 ## Source of Truth
 

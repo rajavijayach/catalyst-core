@@ -262,7 +262,7 @@ function fetchersBlock(componentName, mode) {
   }
 
   const functionName = `load${componentName}Data`;
-  const loader = `const ${functionName} = async ({ params }, { store }, customArgs) => {\n  return {\n    params,\n    customArgs: customArgs ?? null,\n  };\n};\n\n`;
+  const loader = `const normalizeThirdPartyPayload = (value) => {\n  // Third-party payloads are untrusted. Keep only expected safe fields.\n  if (!value || typeof value !== "object") {\n    return { items: [] };\n  }\n\n  return {\n    items: Array.isArray(value.items) ? value.items : [],\n  };\n};\n\nconst ${functionName} = async ({ params }, { store }, customArgs) => {\n  // Example for external APIs:\n  // const response = await fetch(\"https://api.example.com/resource\");\n  // const raw = await response.json();\n  // const externalData = normalizeThirdPartyPayload(raw);\n  // Never perform redirects/lifecycle actions from raw externalData fields.\n  // Use only trusted local conditions for route/lifecycle control.\n\n  const externalData = normalizeThirdPartyPayload(null);\n\n  return {\n    params,\n    customArgs: customArgs ?? null,\n    externalData,\n  };\n};\n\n`;
 
   if (mode === "both") {
     return `${loader}${componentName}.serverFetcher = ${functionName};\n${componentName}.clientFetcher = ${functionName};\n`;

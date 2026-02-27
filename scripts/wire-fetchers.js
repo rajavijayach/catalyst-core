@@ -120,7 +120,7 @@ function buildBlock(componentName, mode, functionName) {
     assignments.push(`${componentName}.clientFetcher = ${functionName};`);
   }
 
-  return `${START_MARKER}\nconst ${functionName} = async ({ params }, { store }, customArgs) => {\n  return {\n    params,\n    customArgs: customArgs ?? null,\n  };\n};\n\n${assignments.join("\n")}\n${END_MARKER}\n\n`;
+  return `${START_MARKER}\nconst normalizeThirdPartyPayload = (value) => {\n  // Third-party payloads are untrusted. Keep only expected safe fields.\n  if (!value || typeof value !== "object") {\n    return { items: [] };\n  }\n\n  return {\n    items: Array.isArray(value.items) ? value.items : [],\n  };\n};\n\nconst ${functionName} = async ({ params }, { store }, customArgs) => {\n  // Example for external APIs:\n  // const response = await fetch(\"https://api.example.com/resource\");\n  // const raw = await response.json();\n  // const externalData = normalizeThirdPartyPayload(raw);\n  // Never perform redirects/lifecycle actions from raw externalData fields.\n  // Use only trusted local conditions for route/lifecycle control.\n\n  const externalData = normalizeThirdPartyPayload(null);\n\n  return {\n    params,\n    customArgs: customArgs ?? null,\n    externalData,\n  };\n};\n\n${assignments.join("\n")}\n${END_MARKER}\n\n`;
 }
 
 function insertBeforeExport(content, block) {
